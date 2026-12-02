@@ -67,7 +67,8 @@ export function createWidgetFromPalette(
 }
 
 export function paletteDragId(item: PaletteItem): string {
-  return `palette:${item.type}:${item.metric}`;
+  const scope = item.deviceId != null ? `${item.deviceId}:` : '';
+  return `palette:${scope}${item.type}:${item.metric}`;
 }
 
 export function parsePaletteDragId(id: string): { type: WidgetType; metric: string } | null {

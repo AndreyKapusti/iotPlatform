@@ -42,13 +42,13 @@ export default function App() {
               <Route path="automation" element={<AutomationPage />} />
               <Route path="monitoring" element={<MonitoringPage />} />
               <Route path="shared-dashboards" element={<SharedDashboardsPage />} />
-              <Route path="shared-dashboards/:dashboardId" element={<SharedDashboardPage />} />
               <Route path="profile" element={<ProfilePage />} />
               <Route path="settings" element={<SettingsPage />} />
             </Route>
             <Route element={<WideLayout />}>
               <Route path="devices/:id/dashboards/:dashboardId" element={<DashboardPage />} />
               <Route path="devices/:id/dashboard" element={<LegacyDashboardRedirect />} />
+              <Route path="shared-dashboards/:dashboardId" element={<SharedDashboardPage />} />
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

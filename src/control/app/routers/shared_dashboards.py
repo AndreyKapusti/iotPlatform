@@ -7,6 +7,7 @@ from psycopg.types.json import Json
 
 from app.database import db
 from app.deps import get_current_user
+from app.schemas import WidgetAccent
 
 router = APIRouter()
 
@@ -16,7 +17,12 @@ class SharedWidget(BaseModel):
     device_id: int = Field(gt=0)
     metric: str = Field(min_length=1, max_length=100)
     type: Literal["line", "gauge", "indicator", "toggle"]
+    x: int = Field(default=0, ge=0, le=11)
+    y: int = Field(default=0, ge=0)
+    w: int = Field(default=3, ge=1, le=12)
+    h: int = Field(default=3, ge=1, le=24)
     title: str = Field(default="", max_length=120)
+    accent: WidgetAccent | None = None
 
 
 class DashboardInput(BaseModel):

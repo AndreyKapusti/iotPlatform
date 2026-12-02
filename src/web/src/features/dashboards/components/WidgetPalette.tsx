@@ -106,7 +106,7 @@ export function WidgetPalette({ items, onPreview }: WidgetPaletteProps) {
           <Stack spacing={0.75} className="dashboard-palette-scroll">
             {items.map((item) => (
               <PaletteChip
-                key={`${item.type}-${item.metric}`}
+                key={paletteDragId(item)}
                 item={item}
                 onPreview={() => onPreview(item)}
               />

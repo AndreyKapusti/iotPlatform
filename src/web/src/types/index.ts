@@ -123,4 +123,6 @@ export interface PaletteItem {
   metric: string;
   label: string;
   capability: Capability;
+  deviceId?: number;
+  deviceName?: string;
 }

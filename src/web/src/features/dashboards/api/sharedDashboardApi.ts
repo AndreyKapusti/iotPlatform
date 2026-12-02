@@ -1,7 +1,18 @@
 import { baseApi } from '../../../shared/api/baseApi';
-import type { WidgetType } from '../../../types';
+import type { WidgetAccent, WidgetType } from '../../../types';
 
-export interface SharedWidget { id: string; device_id: number; metric: string; type: WidgetType; title: string }
+export interface SharedWidget {
+  id: string;
+  device_id: number;
+  metric: string;
+  type: WidgetType;
+  x?: number;
+  y?: number;
+  w?: number;
+  h?: number;
+  title: string;
+  accent?: WidgetAccent;
+}
 export interface SharedDashboard { id: number; name: string; layout: SharedWidget[]; updated_at: string }
 export const sharedDashboardApi = baseApi.injectEndpoints({ endpoints: (builder) => ({
   listSharedDashboards: builder.query<SharedDashboard[], void>({ query: () => '/api/v1/shared-dashboards', providesTags: ['SharedDashboard'] }),

@@ -25,7 +25,10 @@ import {
   LineChartWidget,
   ToggleWidget,
 } from '../../../components/widgets';
+import { TelemetryProvider } from '../../telemetry/hooks/useTelemetry';
 import type { Capability, WidgetLayout } from '../../../types';
+
+export type CanvasWidget = WidgetLayout & { device_id?: number };
 
 export const CANVAS_DROPPABLE_ID = 'dashboard-canvas';
 
@@ -83,15 +86,19 @@ function GridWidget({
   selected,
   editable,
   cellWidth,
+  historyRangeMs,
+  historyFetchLimit,
   onSelect,
   onRemove,
   onResize,
 }: {
-  widget: WidgetLayout;
+  widget: CanvasWidget;
   capability?: Capability;
   selected: boolean;
   editable: boolean;
   cellWidth: number;
+  historyRangeMs?: number;
+  historyFetchLimit?: number;
   onSelect: () => void;
   onRemove: () => void;
   onResize: (w: number, h: number) => void;
@@ -113,11 +120,25 @@ function GridWidget({
 
   const common = { metric: widget.metric, capability, accent };
 
-  let body = null;
-  if (widget.type === 'line') body = <LineChartWidget {...common} />;
-  else if (widget.type === 'gauge') body = <KpiGaugeWidget {...common} />;
-  else if (widget.type === 'indicator') body = <BooleanIndicatorWidget {...common} />;
-  else if (widget.type === 'toggle') body = <ToggleWidget {...common} />;
+  let inner = null;
+  if (widget.type === 'line') inner = <LineChartWidget {...common} />;
+  else if (widget.type === 'gauge') inner = <KpiGaugeWidget {...common} />;
+  else if (widget.type === 'indicator') inner = <BooleanIndicatorWidget {...common} />;
+  else if (widget.type === 'toggle') inner = <ToggleWidget {...common} />;
+
+  const body =
+    widget.device_id != null && historyRangeMs != null ? (
+      <TelemetryProvider
+        deviceId={widget.device_id}
+        metrics={[widget.metric]}
+        historyRangeMs={historyRangeMs}
+        historyFetchLimit={historyFetchLimit}
+      >
+        {inner}
+      </TelemetryProvider>
+    ) : (
+      inner
+    );
 
   const handleResizeStart = (e: MouseEvent, axis: ResizeAxis) => {
     if (!editable || cellWidth <= 0) return;
@@ -235,8 +256,11 @@ function DashboardEmptyState({
 export const DashboardCanvas = forwardRef<
   DashboardCanvasHandle,
   {
-    layout: WidgetLayout[];
+    layout: CanvasWidget[];
     capabilities: Capability[];
+    resolveCapability?: (widget: CanvasWidget) => Capability | undefined;
+    historyRangeMs?: number;
+    historyFetchLimit?: number;
     selectedId: string | null;
     editable: boolean;
     dropPreview: { x: number; y: number; w: number; h: number } | null;
@@ -250,6 +274,9 @@ export const DashboardCanvas = forwardRef<
   {
     layout,
     capabilities,
+    resolveCapability,
+    historyRangeMs,
+    historyFetchLimit,
     selectedId,
     editable,
     dropPreview,
@@ -338,10 +365,14 @@ export const DashboardCanvas = forwardRef<
               <GridWidget
                 key={widget.id}
                 widget={widget}
-                capability={capMap[widget.metric]}
+                capability={
+                  resolveCapability ? resolveCapability(widget) : capMap[widget.metric]
+                }
                 selected={selectedId === widget.id}
                 editable={editable}
                 cellWidth={cellWidth}
+                historyRangeMs={historyRangeMs}
+                historyFetchLimit={historyFetchLimit}
                 onSelect={() => onSelect(widget.id)}
                 onRemove={() => onRemove(widget.id)}
                 onResize={(w, h) => onResize(widget.id, w, h)}
